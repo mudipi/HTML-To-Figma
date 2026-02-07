@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TeamHub HR Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet"/>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#2cc295", // Mint green from screenshot
+                        secondary: "#dcfce7", // Very light mint for backgrounds
+                        "primary-dark": "#064e3b",
+                        "background-light": "#f4f5f7",
+                        "background-dark": "#0f172a",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#1e293b",
+                        "text-primary-light": "#1f2937",
+                        "text-primary-dark": "#f1f5f9",
+                        "text-secondary-light": "#6b7280",
+                        "text-secondary-dark": "#94a3b8",
+                    },
+                    fontFamily: {
+                        sans: ["Inter", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.5rem",
+                        "xl": "1rem",
+                        "2xl": "1.5rem",
+                    },
+                },
+            },
+        };
+    </script>
+<style>::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .gauge-chart-bg {
+            background: conic-gradient(
+                #2cc295 0% 73%,
+                #e2e8f0 73% 100%
+            );
+            border-radius: 50%;
+        }
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);gap: 4px;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-text-primary-light dark:text-text-primary-dark font-sans antialiased transition-colors duration-200">
+<div class="flex h-screen overflow-hidden">
+<aside class="w-64 flex-shrink-0 bg-surface-light dark:bg-surface-dark border-r border-gray-200 dark:border-gray-700 flex flex-col overflow-y-auto">
+<div class="p-6 flex items-center gap-3">
+<div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+<h1 class="text-xl font-bold tracking-tight text-primary">TeamHub</h1>
+</div>
+<nav class="flex-1 px-4 space-y-1 mt-4">
+<a class="flex items-center gap-3 px-4 py-3 bg-primary text-white rounded-lg shadow-sm" href="#">
+<span class="material-icons-outlined text-[20px]">dashboard</span>
+<span class="font-medium">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-text-secondary-light dark:text-text-secondary-dark hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg group" href="#">
+<span class="material-icons-outlined text-[20px] group-hover:text-primary">mail</span>
+<span class="font-medium">Inbox</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-text-secondary-light dark:text-text-secondary-dark hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg group" href="#">
+<span class="material-icons-outlined text-[20px] group-hover:text-primary">calendar_today</span>
+<span class="font-medium">Calendar</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-text-secondary-light dark:text-text-secondary-dark hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg group" href="#">
+<span class="material-icons-outlined text-[20px] group-hover:text-primary">people</span>
+<span class="font-medium">Employees</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-text-secondary-light dark:text-text-secondary-dark hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg group" href="#">
+<span class="material-icons-outlined text-[20px] group-hover:text-primary">timer</span>
+<span class="font-medium">Attendance</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-text-secondary-light dark:text-text-secondary-dark hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg group" href="#">
+<span class="material-icons-outlined text-[20px] group-hover:text-primary">trending_up</span>
+<span class="font-medium">Performance</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-text-secondary-light dark:text-text-secondary-dark hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg group" href="#">
+<span class="material-icons-outlined text-[20px] group-hover:text-primary">payments</span>
+<span class="font-medium">Payroll</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-text-secondary-light dark:text-text-secondary-dark hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg group" href="#">
+<span class="material-icons-outlined text-[20px] group-hover:text-primary">event_busy</span>
+<span class="font-medium">Leave Management</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-text-secondary-light dark:text-text-secondary-dark hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg group" href="#">
+<span class="material-icons-outlined text-[20px] group-hover:text-primary">search</span>
+<span class="font-medium">Recruitment</span>
+</a>
+</nav>
+<div class="p-4 mt-auto">
+<div class="bg-[#ecfdf5] dark:bg-primary-dark/30 rounded-xl p-5 border border-primary/20">
+<h3 class="font-semibold text-lg mb-2 dark:text-white">Level Up Your HR System</h3>
+<p class="text-sm text-text-secondary-light dark:text-gray-300 mb-4">TeamHub Pro gives you full control with advanced modules and extended layouts</p>
+<button class="w-full bg-primary hover:bg-primary/90 text-white font-medium py-2.5 rounded-lg transition-colors shadow-sm">Get TeamHub Pro</button>
+</div>
+</div>
+</aside>
+<main class="flex-1 overflow-y-auto">
+<header class="bg-surface-light dark:bg-surface-dark sticky top-0 z-20 px-8 py-5 flex items-center justify-between border-b border-gray-100 dark:border-gray-700">
+<div>
+<p class="text-text-secondary-light dark:text-text-secondary-dark text-sm mb-1">Hello Davis!</p>
+<h2 class="text-2xl font-bold">Good Morning</h2>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative hidden md:block w-80">
+<span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+<span class="material-icons-outlined text-gray-400">search</span>
+</span>
+<input class="w-full bg-gray-50 dark:bg-gray-800 border-none rounded-xl pl-10 pr-4 py-2.5 text-sm focus:ring-2 focus:ring-primary dark:text-white" placeholder="Search anything" type="text"/>
+</div>
+<button class="p-2.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-600">
+<span class="material-icons-outlined text-[20px]">settings</span>
+</button>
+<button class="p-2.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-600 relative">
+<span class="material-icons-outlined text-[20px]">notifications</span>
+<span class="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full"></span>
+</button>
+<div class="flex items-center gap-3 pl-2">
+<img alt="User Profile" class="w-10 h-10 rounded-full object-cover border-2 border-primary/20" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJPj2j6G7lqmDcxtCjqSeF2ah10954JzMwH0HFdLZssHva-i3KLsPXtGSUwJycF_2o3Yo0jtR1rF7r-CqXz1ScXFngPWEqqP8V0kXtzeOwv368TXVLeksEUtY1Y5vyrvElZh4ViU3cI2FddWMPtaa8xzFGAzxWOI0BFxS3QAk4nw8dNvy0BL2_cbyw390gg3oJs6XJ15qIHi4YpJvNSS6gE5XjME9Wdk7ENEzZ7JUsE9vbe_3OJzfcmmDgmRpwDS9BA83KPCdMxl3r"/>
+<div class="hidden lg:block">
+<p class="text-sm font-semibold text-text-primary-light dark:text-white leading-tight">Davis Levin</p>
+<p class="text-xs text-text-secondary-light dark:text-gray-400">User</p>
+</div>
+</div>
+</div>
+</header>
+<div class="p-8 space-y-8">
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+<div class="bg-surface-light dark:bg-surface-dark rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col justify-between h-48">
+<div class="flex justify-between items-start">
+<span class="text-text-secondary-light dark:text-text-secondary-dark text-sm font-medium">Total Employees</span>
+<button class="text-gray-400 hover:text-gray-600"><span class="material-icons-outlined text-lg">more_horiz</span></button>
+</div>
+<div class="flex items-baseline gap-2 mt-2">
+<h3 class="text-4xl font-bold">128</h3>
+<span class="text-xs text-text-secondary-light dark:text-text-secondary-dark">Employees</span>
+</div>
+<div class="mt-auto pt-4 bg-[#ecfdf5] dark:bg-primary-dark/20 -mx-5 -mb-5 px-5 py-3 rounded-b-xl border-t border-primary/10">
+<p class="text-xs text-green-800 dark:text-green-300">You're part of a <strong>growing team!</strong></p>
+</div>
+</div>
+<div class="bg-surface-light dark:bg-surface-dark rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col justify-between h-48">
+<div class="flex justify-between items-start">
+<span class="text-text-secondary-light dark:text-text-secondary-dark text-sm font-medium">Attendance</span>
+<button class="text-gray-400 hover:text-gray-600"><span class="material-icons-outlined text-lg">more_horiz</span></button>
+</div>
+<div class="flex items-baseline gap-2 mt-2">
+<h3 class="text-4xl font-bold">92%</h3>
+<span class="text-xs text-text-secondary-light dark:text-text-secondary-dark">Present · <span class="font-semibold">3</span> Days Off, <span class="font-semibold">1</span> Late</span>
+</div>
+<div class="mt-auto pt-4 bg-[#ecfdf5] dark:bg-primary-dark/20 -mx-5 -mb-5 px-5 py-3 rounded-b-xl border-t border-primary/10">
+<p class="text-xs text-green-800 dark:text-green-300">Your attendance this month is looking <strong>solid</strong></p>
+</div>
+</div>
+<div class="bg-surface-light dark:bg-surface-dark rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col justify-between h-48">
+<div class="flex justify-between items-start">
+<span class="text-text-secondary-light dark:text-text-secondary-dark text-sm font-medium">Leave Requests</span>
+<button class="text-gray-400 hover:text-gray-600"><span class="material-icons-outlined text-lg">more_horiz</span></button>
+</div>
+<div class="flex items-baseline gap-2 mt-2">
+<h3 class="text-4xl font-bold">1</h3>
+<span class="text-xs text-text-secondary-light dark:text-text-secondary-dark">Approved <span class="text-2xl font-bold text-text-primary-light dark:text-white ml-2">1</span> Pending Review</span>
+</div>
+<div class="mt-auto pt-4 bg-[#ecfdf5] dark:bg-primary-dark/20 -mx-5 -mb-5 px-5 py-3 rounded-b-xl border-t border-primary/10">
+<p class="text-xs text-green-800 dark:text-green-300">You've submitted <strong>2 leave requests</strong> this month</p>
+</div>
+</div>
+<div class="bg-surface-light dark:bg-surface-dark rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col justify-between h-48">
+<div class="flex justify-between items-start">
+<span class="text-text-secondary-light dark:text-text-secondary-dark text-sm font-medium">Job Applicants</span>
+<button class="text-gray-400 hover:text-gray-600"><span class="material-icons-outlined text-lg">more_horiz</span></button>
+</div>
+<div class="flex items-baseline gap-2 mt-2">
+<h3 class="text-4xl font-bold">+12%</h3>
+<span class="text-xs text-text-secondary-light dark:text-text-secondary-dark">compared to last month</span>
+</div>
+<div class="mt-auto pt-4 bg-[#ecfdf5] dark:bg-primary-dark/20 -mx-5 -mb-5 px-5 py-3 rounded-b-xl border-t border-primary/10">
+<p class="text-xs text-green-800 dark:text-green-300">Your team has <strong>37 new applicants</strong></p>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 xl:grid-cols-4 gap-6">
+<div class="xl:col-span-1 space-y-6">
+<div class="bg-surface-light dark:bg-surface-dark rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+<div class="flex justify-between items-center mb-6">
+<div class="flex items-center gap-2 cursor-pointer">
+<h3 class="font-bold text-lg">June 2035</h3>
+<span class="material-icons-outlined text-sm">expand_more</span>
+</div>
+<div class="flex gap-2">
+<button class="w-8 h-8 flex items-center justify-center rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200"><span class="material-icons-outlined text-sm">chevron_left</span></button>
+<button class="w-8 h-8 flex items-center justify-center rounded-lg bg-secondary dark:bg-primary/30 text-primary-dark dark:text-primary hover:bg-green-100"><span class="material-icons-outlined text-sm">chevron_right</span></button>
+</div>
+</div>
+<div class="grid grid-cols-7 gap-y-4 text-center text-sm mb-2">
+<div class="text-gray-400 text-xs font-medium">S</div>
+<div class="text-gray-400 text-xs font-medium">M</div>
+<div class="text-gray-400 text-xs font-medium">T</div>
+<div class="text-gray-400 text-xs font-medium">W</div>
+<div class="text-gray-400 text-xs font-medium">T</div>
+<div class="text-gray-400 text-xs font-medium">F</div>
+<div class="text-gray-400 text-xs font-medium">S</div>
+<div class="text-gray-400">27</div>
+<div class="text-gray-400">28</div>
+<div class="text-gray-400">29</div>
+<div class="text-gray-400">30</div>
+<div class="text-gray-400">31</div>
+<div class="w-8 h-8 mx-auto flex items-center justify-center bg-primary text-white rounded-full">1</div>
+<div>2</div>
+<div>3</div>
+<div class="w-8 h-8 mx-auto flex items-center justify-center bg-primary text-white rounded-full">4</div>
+<div>5</div>
+<div>6</div>
+<div class="w-8 h-8 mx-auto flex items-center justify-center bg-primary text-white rounded-full">7</div>
+<div>8</div>
+<div>9</div>
+<div>10</div>
+<div>11</div>
+<div>12</div>
+<div>13</div>
+<div>14</div>
+<div>15</div>
+<div>16</div>
+<div>17</div>
+<div>18</div>
+<div>19</div>
+<div class="w-8 h-8 mx-auto flex items-center justify-center bg-primary text-white rounded-full">20</div>
+<div class="w-8 h-8 mx-auto flex items-center justify-center bg-teal-900 text-white rounded-full">21</div>
+<div>22</div>
+<div>23</div>
+<div>24</div>
+<div class="w-8 h-8 mx-auto flex items-center justify-center bg-primary text-white rounded-full">25</div>
+<div>26</div>
+<div>27</div>
+<div>28</div>
+<div class="w-8 h-8 mx-auto flex items-center justify-center bg-primary text-white rounded-full">29</div>
+<div>30</div>
+</div>
+</div>
+<div class="bg-surface-light dark:bg-surface-dark rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+<div class="flex justify-between items-center mb-4">
+<h3 class="font-bold text-lg">Schedules</h3>
+<button class="px-3 py-1.5 text-xs font-medium bg-secondary dark:bg-primary-dark/40 text-green-800 dark:text-green-300 rounded-lg flex items-center gap-1">
+<span class="material-icons-outlined text-sm">calendar_today</span> 21 Jun <span class="material-icons-outlined text-sm">expand_more</span>
+</button>
+</div>
+<div class="space-y-4">
+<div class="bg-gray-50 dark:bg-gray-800/50 p-4 rounded-xl border border-gray-100 dark:border-gray-700/50">
+<p class="text-xs text-primary font-semibold mb-1">Talent Acquisition</p>
+<h4 class="font-bold text-sm mb-2">Interview – Product Designer Candidate</h4>
+<div class="flex items-center justify-between mt-3">
+<div class="flex items-center gap-2">
+<span class="bg-[#dcfce7] dark:bg-primary-dark/40 text-green-800 dark:text-green-300 text-[10px] font-semibold px-2 py-1 rounded">Meeting Room C</span>
+<span class="text-xs text-gray-500">09:00 AM</span>
+</div>
+<div class="flex -space-x-2">
+<img alt="Avatar" class="w-6 h-6 rounded-full border border-white dark:border-gray-800" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAlxyf-LL7v4WhaxNWtgQW0jXZkW18IuVsFC4n_TShi3Jc6WllrMDDDlG9O6pQyy21fhiweaZnfS5D9-uEe8QZUFJm4S6GPyX6PsoXsPv_cW5Zh5Rlvbs9OTVm1l6fzDzexwumDIAqlvFQ78ix2z6YvCmBODXIJEaF6BgM_cTqhFj-vSMKdrbz3TZHsf7DjsvMv6RJ0yduS3BjX93djOiTpoQS-T_LiLtieJzyFgilVQhDM9_w0dGwnTGX9RWFkzwHTJuEGuE5KRBh_"/>
+<img alt="Avatar" class="w-6 h-6 rounded-full border border-white dark:border-gray-800" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBAT36vkKdoKQPsZJOpESf9tPk_7IXVYeZzVvN4aEf9XHcnsIIHlGvy5NsZjjCch93T1izYZL50jINwJAdte43onKPVqAqJfNsAWl2I3KZS-cbXj1vUPez3O-soWYwr9GqI6DqEpZiNiVQy7AtQvJuTVR1iy_CanTKELJWiVdHL1pS8CuMT87SbsJAD1iep5Ei2fVwIfU4dr1ULgbX0pkMXZZyWuOAxGUpUS69e4Xl2zHnGxd714WEZ9g8JGnixOlHZMhk0DKLORC8H"/>
+<div class="w-6 h-6 rounded-full border border-white dark:border-gray-800 bg-gray-700 text-white text-[9px] flex items-center justify-center">+3</div>
+</div>
+</div>
+</div>
+<div class="bg-gray-50 dark:bg-gray-800/50 p-4 rounded-xl border border-gray-100 dark:border-gray-700/50">
+<p class="text-xs text-primary font-semibold mb-1">Employee Development</p>
+<h4 class="font-bold text-sm mb-2">Mid-Year Performance Review – Design Dept</h4>
+<div class="flex items-center justify-between mt-3">
+<div class="flex items-center gap-2">
+<span class="bg-[#dcfce7] dark:bg-primary-dark/40 text-green-800 dark:text-green-300 text-[10px] font-semibold px-2 py-1 rounded">Notion Review Sheet</span>
+<span class="text-xs text-gray-500">01:00 PM</span>
+</div>
+<div class="flex -space-x-2">
+<img alt="Avatar" class="w-6 h-6 rounded-full border border-white dark:border-gray-800" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB-9iEW-q84taUdqT5a7zKBlmCGQBrSIoIrAK-3uiEZv7mVWr7sN6BUTrjsBADL34gJ61etXYgtaK_D2zr0EHwp7GisDe_y_01czgnReV1oXmoLR484ywK06fxv1e3C8l3HdWmNDj2OtRKvkMmBJSXdFyjxfToc__3f605EzxF8OzUHqm0qyKXdaQ0_AbpaiHxqeP0fGKICC2Iu1lq_TR8m88Jkf1mWrvYogP8pXPFCwLcGKgO6CVtG_CNv6nvDghm9hqM67JEUPLH6"/>
+<img alt="Avatar" class="w-6 h-6 rounded-full border border-white dark:border-gray-800" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA9uAt8MuHe7jLX-2XTxK_U2oEBqEs_0yfLffT_OnWmCLemEjeDpcc643knpVgTvtnYNw9BVvUG6kTr2TNwHFahFb7VV67vryCFwIWD6SVY1soJe9jQaXZocUulfNXv0cKSBNASuPUJ4lQoG0liiTl9tIVey1UOIZxAmYLtn2JMsfZI5lDZpDXeU9SJTInJ2YqyG6brX3uMHOUuOjjVIOvySz_KknzzbH_YioqBvBmWVSmZefCGqKCDMeEwWwkVg9mS9UtyyGH4tiXd"/>
+<div class="w-6 h-6 rounded-full border border-white dark:border-gray-800 bg-gray-700 text-white text-[9px] flex items-center justify-center">+21</div>
+</div>
+</div>
+</div>
+<div class="bg-gray-50 dark:bg-gray-800/50 p-4 rounded-xl border border-gray-100 dark:border-gray-700/50">
+<p class="text-xs text-primary font-semibold mb-1">Workplace Engagement</p>
+<h4 class="font-bold text-sm mb-2">Quarterly Policy Review Meeting</h4>
+<div class="flex items-center justify-between mt-3">
+<div class="flex items-center gap-2">
+<span class="bg-[#dcfce7] dark:bg-primary-dark/40 text-green-800 dark:text-green-300 text-[10px] font-semibold px-2 py-1 rounded">Conference Room 1A</span>
+<span class="text-xs text-gray-500">03:00 PM</span>
+</div>
+<div class="flex -space-x-2">
+<img alt="Avatar" class="w-6 h-6 rounded-full border border-white dark:border-gray-800" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqnN3E_GxaU6HpaDEIAzKK3t78_BW0ibRcSQLyQ7wBU0sy5lhi04spe7D2fBFPRQinihRAPz4xcjhhxwj6TbYR26c9BX13VgkVg42QMpXeVI7MPHsL0g2fojULzllQ6YaOHEG4zunT5hI9DX7DEud5atfh1OV0qZB83k0RmtWTtR0iAG3V7xFArD27OeZnwxbGGvcpwQFnx7adaP_iUqBD6l76Q-V13hFckqElnr6SwqLVLOaLfs8Ds6-8jaHWVAVwAsdcJuClQhde"/>
+<img alt="Avatar" class="w-6 h-6 rounded-full border border-white dark:border-gray-800" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB65GUVUTfEBSndyEU2m6VY6XuB-5pVj1uKrs6HEjMV6dndsOEemCEVP36yN-TRjpsKnFoxdzSxCTg_pQBMxh-vfVoTQO2zr2m0VnbHml5Es6Tz5VGvWfjV0mPkSEesAZ_wGYh-Kt2Ien1tvq5y9EqUjOT8tjgj3ONHggm0802Gv9lmq0eEYWvlEV0dxB3cAUL2nQy5ZSdIuFL6HvwaVIsfKk_qBiAf-1csRmH7nCq06ALiCQRMrJZ1OqsRJkUIoPiPCvUIf_oJ2Mkv"/>
+<div class="w-6 h-6 rounded-full border border-white dark:border-gray-800 bg-gray-700 text-white text-[9px] flex items-center justify-center">+2</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="xl:col-span-2 space-y-6">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="bg-surface-light dark:bg-surface-dark rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+<div class="flex justify-between items-start mb-4">
+<div>
+<h3 class="font-bold text-lg">Attendance Report</h3>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="text-3xl font-bold">92%</span>
+<span class="bg-green-100 text-green-700 text-xs px-1.5 py-0.5 rounded font-medium">↗ +1.54%</span>
+</div>
+<p class="text-xs text-gray-400 mt-1">Attendance Rate</p>
+</div>
+<button class="px-2 py-1 text-xs bg-gray-100 dark:bg-gray-800 rounded flex items-center gap-1">This Month <span class="material-icons-outlined text-xs">expand_more</span></button>
+</div>
+<div class="flex text-[10px] text-gray-400 mb-1 justify-between px-2">
+<span>Mon</span>
+<span>Tue</span>
+<span>Wed</span>
+<span>Thu</span>
+<span>Fri</span>
+</div>
+<div class="flex gap-2 text-xs text-gray-400">
+<div class="flex flex-col gap-[9px] pt-1 text-[9px]">
+<span>8:00 AM</span>
+<span>8:30 AM</span>
+<span>9:00 AM</span>
+<span>9:30 AM</span>
+<span>10:00 AM</span>
+<span>10:30 AM</span>
+</div>
+<div class="heatmap-grid flex-1">
+<div class="h-4 rounded bg-[#115e59]"></div>
+<div class="h-4 rounded bg-[#0f766e]"></div>
+<div class="h-4 rounded bg-[#115e59]"></div>
+<div class="h-4 rounded bg-[#0f766e]"></div>
+<div class="h-4 rounded bg-[#0f766e]"></div>
+<div class="h-4 rounded bg-[#5eead4]"></div>
+<div class="h-4 rounded bg-[#2dd4bf]"></div>
+<div class="h-4 rounded bg-[#134e4a]"></div>
+<div class="h-4 rounded bg-[#14b8a6]"></div>
+<div class="h-4 rounded bg-[#0d9488]"></div>
+<div class="h-4 rounded bg-[#ccfbf1]"></div>
+<div class="h-4 rounded bg-[#14b8a6]"></div>
+<div class="h-4 rounded bg-[#0f766e]"></div>
+<div class="h-4 rounded bg-[#2dd4bf]"></div>
+<div class="h-4 rounded bg-[#2dd4bf]"></div>
+<div class="h-4 rounded bg-[#f0fdfa]"></div>
+<div class="h-4 rounded bg-[#ccfbf1]"></div>
+<div class="h-4 rounded bg-[#2dd4bf]"></div>
+<div class="h-4 rounded bg-[#ccfbf1]"></div>
+<div class="h-4 rounded bg-[#f0fdfa]"></div>
+<div class="h-4 rounded bg-[#f0fdfa]"></div>
+<div class="h-4 rounded bg-[#f0fdfa]"></div>
+<div class="h-4 rounded bg-[#ccfbf1]"></div>
+<div class="h-4 rounded bg-[#f0fdfa]"></div>
+<div class="h-4 rounded bg-[#f0fdfa]"></div>
+<div class="h-4 rounded bg-[#ffffff] border border-gray-100"></div>
+<div class="h-4 rounded bg-[#f0fdfa]"></div>
+<div class="h-4 rounded bg-[#f0fdfa]"></div>
+<div class="h-4 rounded bg-[#ffffff] border border-gray-100"></div>
+<div class="h-4 rounded bg-[#f0fdfa]"></div>
+</div>
+</div>
+</div>
+<div class="bg-surface-light dark:bg-surface-dark rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700 relative">
+<div class="flex justify-between items-start mb-4">
+<div>
+<h3 class="font-bold text-lg">Team Performance</h3>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="text-3xl font-bold">89.52%</span>
+</div>
+<div class="flex items-center gap-2 mt-1">
+<span class="bg-green-100 text-green-700 text-xs px-1.5 py-0.5 rounded font-medium">↗ +3.84%</span>
+<p class="text-xs text-gray-400">Increased vs last week</p>
+</div>
+</div>
+<button class="px-2 py-1 text-xs bg-[#ecfdf5] text-green-800 rounded border border-primary/20 flex items-center gap-1">Last 6 Months <span class="material-icons-outlined text-xs">expand_more</span></button>
+</div>
+<div class="relative h-32 w-full mt-4">
+<canvas id="performanceChart"></canvas>
+<div class="absolute top-2 right-[20%] bg-white dark:bg-gray-800 p-2 rounded shadow-lg border border-gray-100 dark:border-gray-600 text-center z-10 hidden md:block">
+<p class="text-[9px] text-gray-400 uppercase">May 2035</p>
+<p class="text-sm font-bold text-primary">95.2%</p>
+<div class="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-2 h-2 bg-white dark:bg-gray-800 rotate-45 border-b border-r border-gray-100 dark:border-gray-600"></div>
+</div>
+<div class="absolute top-16 right-[20%] h-16 border-r border-dashed border-gray-300 dark:border-gray-600 hidden md:block"></div>
+<div class="absolute bottom-6 right-[20%] w-2 h-2 rounded-full bg-primary border-2 border-white dark:border-gray-800 hidden md:block"></div>
+</div>
+</div>
+</div>
+<div class="bg-surface-light dark:bg-surface-dark rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+<div class="flex justify-between items-center mb-6">
+<h3 class="font-bold text-lg">Employee Satisfaction</h3>
+<button class="text-gray-400 hover:text-gray-600"><span class="material-icons-outlined text-lg">more_horiz</span></button>
+</div>
+<div class="flex flex-col md:flex-row gap-8">
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="text-4xl font-bold">73%</h2>
+<p class="text-sm text-text-secondary-light dark:text-gray-400">Employee Satisfied</p>
+<div class="flex items-center gap-1 mt-2">
+<span class="text-yellow-400 material-icons text-sm">star</span>
+<span class="text-yellow-400 material-icons text-sm">star</span>
+<span class="text-yellow-400 material-icons text-sm">star</span>
+<span class="text-yellow-400 material-icons text-sm">star</span>
+<span class="text-gray-300 material-icons text-sm">star</span>
+<span class="text-sm font-bold ml-1">4.2/5</span>
+</div>
+</div>
+<div class="relative w-32 h-16 overflow-hidden">
+<div class="w-32 h-32 rounded-full border-[12px] border-gray-100 dark:border-gray-700 box-border absolute top-0 left-0"></div>
+<div class="w-32 h-32 rounded-full border-[12px] border-transparent border-t-primary border-l-primary box-border absolute top-0 left-0 rotate-45" style="transform: rotate(45deg);"></div>
+<div class="absolute bottom-0 left-1/2 w-1 h-14 bg-gray-800 dark:bg-gray-300 origin-bottom transform -rotate-[30deg] rounded-full"></div>
+<div class="absolute bottom-0 left-1/2 w-4 h-4 bg-gray-800 dark:bg-gray-300 -translate-x-2 translate-y-2 rounded-full"></div>
+</div>
+</div>
+<div class="mt-4 bg-[#ecfdf5] dark:bg-primary-dark/20 p-3 rounded-lg border border-primary/10">
+<p class="text-xs text-green-800 dark:text-green-300">That's an <strong>increase of 6%</strong> from last month</p>
+</div>
+</div>
+<div class="flex-1 space-y-4">
+<div class="flex justify-between items-center text-sm">
+<div>
+<p class="font-bold">Compensation &amp; Benefits</p>
+<p class="text-xs text-gray-400">78% Satisfaction</p>
+</div>
+<div class="flex items-center gap-1">
+<div class="flex text-yellow-400">
+<span class="material-icons text-xs">star</span><span class="material-icons text-xs">star</span><span class="material-icons text-xs">star</span><span class="material-icons text-xs">star</span><span class="material-icons text-xs text-gray-300">star_half</span>
+</div>
+<span class="font-bold text-xs ml-1">4.5/5</span>
+</div>
+</div>
+<div class="flex justify-between items-center text-sm">
+<div>
+<p class="font-bold">Work Culture</p>
+<p class="text-xs text-gray-400">74% Satisfaction</p>
+</div>
+<div class="flex items-center gap-1">
+<div class="flex text-yellow-400">
+<span class="material-icons text-xs">star</span><span class="material-icons text-xs">star</span><span class="material-icons text-xs">star</span><span class="material-icons text-xs">star</span><span class="material-icons text-xs text-gray-300">star_border</span>
+</div>
+<span class="font-bold text-xs ml-1">4.3/5</span>
+</div>
+</div>
+<div class="flex justify-between items-center text-sm">
+<div>
+<p class="font-bold">Work–Life Balance</p>
+<p class="text-xs text-gray-400">71% Satisfaction</p>
+</div>
+<div class="flex items-center gap-1">
+<div class="flex text-yellow-400">
+<span class="material-icons text-xs">star</span><span class="material-icons text-xs">star</span><span class="material-icons text-xs">star</span><span class="material-icons text-xs">star</span><span class="material-icons text-xs text-gray-300">star_border</span>
+</div>
+<span class="font-bold text-xs ml-1">4.1/5</span>
+</div>
+</div>
+<div class="flex justify-between items-center text-sm">
+<div>
+<p class="font-bold">Career Growth Opportunities</p>
+<p class="text-xs text-gray-400">68% Satisfaction</p>
+</div>
+<div class="flex items-center gap-1">
+<div class="flex text-yellow-400">
+<span class="material-icons text-xs">star</span><span class="material-icons text-xs">star</span><span class="material-icons text-xs">star</span><span class="material-icons text-xs text-gray-300">star_half</span><span class="material-icons text-xs text-gray-300">star_border</span>
+</div>
+<span class="font-bold text-xs ml-1">3.9/5</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-surface-light dark:bg-surface-dark rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+<div class="flex justify-between items-center mb-4">
+<div>
+<h3 class="font-bold text-lg inline-block mr-4">Employee Attendance</h3>
+<div class="inline-flex gap-4 text-sm mt-1">
+<span class="font-bold text-2xl">82 <span class="text-xs font-normal text-gray-400 align-middle">On-Time</span></span>
+<span class="font-bold text-2xl">11 <span class="text-xs font-normal text-gray-400 align-middle">Late</span></span>
+<span class="font-bold text-2xl">6 <span class="text-xs font-normal text-gray-400 align-middle">On Leave</span></span>
+<span class="font-bold text-2xl">3 <span class="text-xs font-normal text-gray-400 align-middle">Absent</span></span>
+</div>
+</div>
+<button class="px-2 py-1 text-xs bg-gray-100 dark:bg-gray-800 rounded flex items-center gap-1">This Month <span class="material-icons-outlined text-xs">expand_more</span></button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-sm text-left">
+<thead class="text-xs text-text-secondary-light dark:text-gray-400 bg-gray-50 dark:bg-gray-800/50 uppercase">
+<tr>
+<th class="px-4 py-3 rounded-l-lg font-medium">Name <span class="material-icons-outlined text-[10px] align-middle">unfold_more</span></th>
+<th class="px-4 py-3 font-medium">Job Title <span class="material-icons-outlined text-[10px] align-middle">unfold_more</span></th>
+<th class="px-4 py-3 font-medium">Date <span class="material-icons-outlined text-[10px] align-middle">unfold_more</span></th>
+<th class="px-4 py-3 font-medium">Check In <span class="material-icons-outlined text-[10px] align-middle">unfold_more</span></th>
+<th class="px-4 py-3 font-medium">Check Out <span class="material-icons-outlined text-[10px] align-middle">unfold_more</span></th>
+<th class="px-4 py-3 rounded-r-lg font-medium text-right">Status <span class="material-icons-outlined text-[10px] align-middle">unfold_more</span></th>
+</tr>
+</thead>
+<tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+<tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+<td class="px-4 py-3 font-medium text-gray-900 dark:text-white flex items-center gap-3">
+<img alt="Avatar" class="w-8 h-8 rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBCeDQ9tOu6FEBii_PXn2_9Dv5mgRzV84DW5xte1qNqbpI0cDMmCu-6yMH1Hz_HDliRc8ih-F2FrpkjF1U_gbX8F7VroJAg5FH1EuwLTxPHxQrxI6M9Ni6FiLCHDvArQvQQ1FY65u_Kln_Vc-WpQedig4fAQmpnoucLVy2rydyTKJpXmFBBExaTC-3r5OvcXcWwRtkzo7rOD0HbtNTJ2qXo1UAxcXIBYA-rbdzizWoHceF9h-d8eu5mQt9YqzFyYblemWRyh_g3V4VI"/>
+<div>
+<div class="font-bold text-xs">Olivia Mason</div>
+<div class="text-[10px] text-gray-400 font-normal">EMP–0234</div>
+</div>
+</td>
+<td class="px-4 py-3 text-xs">
+<div class="font-semibold">Marketing</div>
+<div class="text-[10px] text-gray-400">Executive Marketing</div>
+</td>
+<td class="px-4 py-3 text-xs">19 Jun 2035</td>
+<td class="px-4 py-3 text-xs">08:55 AM</td>
+<td class="px-4 py-3 text-xs">05:05 PM</td>
+<td class="px-4 py-3 text-right">
+<span class="bg-primary text-white text-[10px] font-medium px-2.5 py-1 rounded-full">On-Time</span>
+</td>
+</tr>
+<tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+<td class="px-4 py-3 font-medium text-gray-900 dark:text-white flex items-center gap-3">
+<img alt="Avatar" class="w-8 h-8 rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCTiWmtNz_sRYzGn7VxQazyUmGwUpVMETP45jsiysnMyGqt2qS1Cx7xvuLMVyzlCe-e_quUtk0TZbmG1OaQtfN9yXv__8-WDd54JakJTdpwpWb1HwEG6kuPpr5JkrS3yHnYwtqecEHI-CiTwzOHTAD0uvM8Xsv4f8wFP3rkJh0kSSF4IP31TK36CxA733RKVWKtfrQV_gcenZG5mEVpvJrhzZ7jkYPWljDurZHH-v92OD6VE9ifJ0pu6OMIBssqK3-1MlGW8RBtCpbP"/>
+<div>
+<div class="font-bold text-xs">Ethan Ray</div>
+<div class="text-[10px] text-gray-400 font-normal">EMP–0178</div>
+</div>
+</td>
+<td class="px-4 py-3 text-xs">
+<div class="font-semibold">UI Designer</div>
+<div class="text-[10px] text-gray-400">Product Design</div>
+</td>
+<td class="px-4 py-3 text-xs">19 Jun 2035</td>
+<td class="px-4 py-3 text-xs">09:14 AM</td>
+<td class="px-4 py-3 text-xs">05:20 PM</td>
+<td class="px-4 py-3 text-right">
+<span class="bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 text-[10px] font-medium px-2.5 py-1 rounded-full">Late</span>
+</td>
+</tr>
+<tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+<td class="px-4 py-3 font-medium text-gray-900 dark:text-white flex items-center gap-3">
+<img alt="Avatar" class="w-8 h-8 rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDUuA4BZWuCoApqQ3JTjgmr1FhmrXWMUuTYYIFeV021gmYGTOhQra3OJBqNctJaQ3i1ob2GUBbtk0VlHFZG1l5r163wJHNm8QPDtv4HQ8WWpvN7nehvahHthA7VZ--MniAYPERfROJMPr2syXNmx8bgScoG5HKsZIDKion8igmZuwquZM7UAknomGEmxYerkNv5klyuTSE4-ZfZpuRMb1wQDLVzDyAAMGCjxpBGX9MHRwus-IEjhYhRjC_d9aQJKjFjNvv233E1ZkGc"/>
+<div>
+<div class="font-bold text-xs">Lina Armand</div>
+<div class="text-[10px] text-gray-400 font-normal">EMP–0312</div>
+</div>
+</td>
+<td class="px-4 py-3 text-xs">
+<div class="font-semibold">Lab Analyst</div>
+<div class="text-[10px] text-gray-400">R&amp;D</div>
+</td>
+<td class="px-4 py-3 text-xs">19 Jun 2035</td>
+<td class="px-4 py-3 text-xs text-center">—</td>
+<td class="px-4 py-3 text-xs text-center">—</td>
+<td class="px-4 py-3 text-right">
+<span class="bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300 text-[10px] font-medium px-2.5 py-1 rounded-full">On Leave</span>
+</td>
+</tr>
+<tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+<td class="px-4 py-3 font-medium text-gray-900 dark:text-white flex items-center gap-3">
+<img alt="Avatar" class="w-8 h-8 rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDhgkXwGSPzKZwO1xbUg7N0dL6tnrUkAuxKpvh4qf-_aFf1TmHEJVSQoljbjeMhFES7Owe7oSmxwfEM8tmrliQKOLXoWWXCt_fTOJCgcaS4paM3TafQB-iBc4C6vw00gtbKNxodMhcvDOudOwYNjPZqAu_3ZopE0D2yX59efrSvcd8uR4FTSxtQwIK_dX6V9UHSOYzUL2M5779DOFwvbW-f9xATLCzqQwgSrf-SdCyOqZUBBhBbBvEfPcGMiTRB5iHqKAVA3P3VpXKt"/>
+<div>
+<div class="font-bold text-xs">Jacob Yuen</div>
+<div class="text-[10px] text-gray-400 font-normal">EMP–0115</div>
+</div>
+</td>
+<td class="px-4 py-3 text-xs">
+<div class="font-semibold">Site Supervisor</div>
+<div class="text-[10px] text-gray-400">Operations</div>
+</td>
+<td class="px-4 py-3 text-xs">19 Jun 2035</td>
+<td class="px-4 py-3 text-xs text-center">—</td>
+<td class="px-4 py-3 text-xs text-center">—</td>
+<td class="px-4 py-3 text-right">
+<span class="bg-gray-800 text-white dark:bg-gray-600 text-[10px] font-medium px-2.5 py-1 rounded-full">Absent</span>
+</td>
+</tr>
+<tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+<td class="px-4 py-3 font-medium text-gray-900 dark:text-white flex items-center gap-3">
+<img alt="Avatar" class="w-8 h-8 rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAd93SNsTrrdmwLDININTuKPAl0oX6SukCfjoYlDrYlx_m4M-SwQfxE6AY0a5amPb3_6P745BC6XWaG9e5kp_9fR-97nDSvSGa0JOR9P0az_ID4V9rMPA3gu8auUtWWcjnC8TbN62xvsW_-tpe6CRXKGk1_BEyko6sCUIukGLVWkHJbKQKRJYV3E9dhpGgkynIEQmSiH7i-AZsX3H6zJBL6DItq38zw-7VM26PJmb2_zAeNiRcRwIjLT3e05i06B-IrOLfoKqKuo_Gq"/>
+<div>
+<div class="font-bold text-xs">Mia Torres</div>
+<div class="text-[10px] text-gray-400 font-normal">EMP–0289</div>
+</div>
+</td>
+<td class="px-4 py-3 text-xs">
+<div class="font-semibold">HR Officer</div>
+<div class="text-[10px] text-gray-400">Human Resources</div>
+</td>
+<td class="px-4 py-3 text-xs">19 Jun 2035</td>
+<td class="px-4 py-3 text-xs">08:59 AM</td>
+<td class="px-4 py-3 text-xs">05:10 PM</td>
+<td class="px-4 py-3 text-right">
+<span class="bg-primary text-white text-[10px] font-medium px-2.5 py-1 rounded-full">On-Time</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="xl:col-span-1 space-y-6">
+<div class="bg-surface-light dark:bg-surface-dark rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+<div class="flex justify-between items-center mb-4">
+<h3 class="font-bold text-lg">Employment Status</h3>
+<button class="text-gray-400 hover:text-gray-600"><span class="material-icons-outlined text-lg">more_horiz</span></button>
+</div>
+<div class="mb-4">
+<h2 class="text-3xl font-bold">128 <span class="text-sm font-normal text-gray-400">Employees</span></h2>
+</div>
+<div class="flex h-3 w-full rounded-full overflow-hidden mb-2">
+<div class="w-[68%] bg-[#0f463c]"></div>
+<div class="w-[15%] bg-[#2cc295]"></div>
+<div class="w-[10%] bg-[#dcfce7]"></div>
+<div class="w-[7%] bg-gray-300"></div>
+</div>
+<div class="flex justify-between text-[10px] text-gray-400 mb-6">
+<span>0%</span>
+<span>100%</span>
+</div>
+<div class="grid grid-cols-2 gap-y-4 gap-x-2">
+<div>
+<div class="flex items-center gap-2 mb-1">
+<div class="w-2 h-2 rounded-full bg-[#0f463c]"></div>
+<p class="text-sm font-bold">Full-Time</p>
+</div>
+<p class="text-xs text-gray-500"><span class="font-semibold text-text-primary-light dark:text-white">68%</span> — 87 Employees</p>
+</div>
+<div>
+<div class="flex items-center gap-2 mb-1">
+<div class="w-2 h-2 rounded-full bg-[#2cc295]"></div>
+<p class="text-sm font-bold">Part-Time</p>
+</div>
+<p class="text-xs text-gray-500"><span class="font-semibold text-text-primary-light dark:text-white">15%</span> — 19 Employees</p>
+</div>
+<div>
+<div class="flex items-center gap-2 mb-1">
+<div class="w-2 h-2 rounded-full bg-[#dcfce7]"></div>
+<p class="text-sm font-bold">Freelance</p>
+</div>
+<p class="text-xs text-gray-500"><span class="font-semibold text-text-primary-light dark:text-white">10%</span> — 13 Employees</p>
+</div>
+<div>
+<div class="flex items-center gap-2 mb-1">
+<div class="w-2 h-2 rounded-full bg-gray-300"></div>
+<p class="text-sm font-bold">Internship</p>
+</div>
+<p class="text-xs text-gray-500"><span class="font-semibold text-text-primary-light dark:text-white">7%</span> — 9 Employees</p>
+</div>
+</div>
+</div>
+<div class="bg-surface-light dark:bg-surface-dark rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+<div class="flex justify-between items-center mb-4">
+<h3 class="font-bold text-lg">Tasks</h3>
+<button class="text-gray-400 hover:text-gray-600"><span class="material-icons-outlined text-lg">more_horiz</span></button>
+</div>
+<div class="space-y-4">
+<div class="flex items-start gap-3">
+<input class="mt-1 rounded border-gray-300 text-primary focus:ring-primary w-4 h-4" type="checkbox"/>
+<div class="flex-1">
+<p class="text-sm font-medium leading-tight mb-2">Complete pre-session survey for Leadership Track session</p>
+<div class="flex items-center gap-2">
+<span class="bg-[#dcfce7] dark:bg-primary-dark/40 text-green-800 dark:text-green-300 text-[10px] font-semibold px-2 py-0.5 rounded">Employee Development</span>
+<span class="text-[10px] text-gray-400">28 June 2035</span>
+</div>
+</div>
+</div>
+<div class="w-full border-t border-gray-100 dark:border-gray-700"></div>
+<div class="flex items-start gap-3">
+<input class="mt-1 rounded border-gray-300 text-primary focus:ring-primary w-4 h-4" type="checkbox"/>
+<div class="flex-1">
+<p class="text-sm font-medium leading-tight mb-2">Join Remote Work Compliance Briefing</p>
+<div class="flex items-center gap-2">
+<span class="bg-[#dcfce7] dark:bg-primary-dark/40 text-green-800 dark:text-green-300 text-[10px] font-semibold px-2 py-0.5 rounded">Workplace Engagement</span>
+<span class="text-[10px] text-gray-400">24 June 2035</span>
+</div>
+</div>
+</div>
+<div class="w-full border-t border-gray-100 dark:border-gray-700"></div>
+<div class="flex items-start gap-3">
+<input checked="" class="mt-1 rounded border-gray-300 text-primary focus:ring-primary w-4 h-4" type="checkbox"/>
+<div class="flex-1 opacity-60">
+<p class="text-sm font-medium leading-tight mb-2">Prepare Q3 recruitment planning materials</p>
+<div class="flex items-center gap-2">
+<span class="bg-[#dcfce7] dark:bg-primary-dark/40 text-green-800 dark:text-green-300 text-[10px] font-semibold px-2 py-0.5 rounded">Talent Acquisition</span>
+<span class="text-[10px] text-gray-400">23 June 2035</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-surface-light dark:bg-surface-dark rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+<div class="flex justify-between items-center mb-4">
+<h3 class="font-bold text-lg">Recent Activities</h3>
+<button class="text-gray-400 hover:text-gray-600"><span class="material-icons-outlined text-lg">more_horiz</span></button>
+</div>
+<div class="space-y-4">
+<div class="flex gap-3">
+<img alt="User" class="w-8 h-8 rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCnFcY8RPuRR_TlcJdSU3IibTRKLNZO7j1mPuSQ86jPS22vtMOsJQJ95ArEfGpjV8cJC3UmIrIIVVlcPXPDWNQ9x75Ea7ccty5MATpBcsEVaWhQTgwVUFSDiPWY_3Hrg6tlPGvlwOy8vjAQXMyjsKpQRJCNRLZAbGVNC_AJHu3U3wz851WHudtvayUDPYPoDoR9QUrUGGoDuvw4WIKBuhasyGIpGfESXkvqeU2BjnsTkGtzE9XTNdBfVcADa1P9-9L9MkXs72Ne5WFl"/>
+<div>
+<p class="text-sm"><span class="font-bold">Mia Torres</span> approved 2 pending leave requests</p>
+<p class="text-[10px] text-gray-400 mt-0.5">19 June 2035 - 10:32 AM</p>
+</div>
+</div>
+<div class="flex gap-3">
+<div class="w-8 h-8 rounded-full bg-[#0f463c] flex items-center justify-center text-white text-xs font-bold">ER</div>
+<div>
+<p class="text-sm"><span class="font-bold">Ethan Ray</span> updated his emergency contact details</p>
+<p class="text-[10px] text-gray-400 mt-0.5">19 June 2035 - 09:45 AM</p>
+</div>
+</div>
+<div class="flex gap-3">
+<img alt="User" class="w-8 h-8 rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDozLwqcojjxw_NQ3b-2LEz7MtGPy5fhuLDdbvtVvCn8sY7gQ6iHtJtnRILWAOIC5FaPIL4yKlVmqBRPp9z2RYDh-4ZduZrG7a-Fum58xvwPkmZ1i4Dt2gWAhwN6PmIHeguwLd1tZfHQw6HNqf9JRmlR1haM-jUxA_cLr8Mcf_rujCKGGJRhvDVkz6RFl45rtpleMrlcazo8MaIkkW2Ud-MROK1rrl7WMgSDjgpBmOjsQpHad8PBM7V-VHrvp-MMYrVRAhOh3mq_C8P"/>
+<div>
+<p class="text-sm"><span class="font-bold">Jacob Yuen</span> marked absent automatically due to no check-in</p>
+<p class="text-[10px] text-gray-400 mt-0.5">19 June 2035 - 09:15 AM</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<footer class="pt-6 border-t border-gray-200 dark:border-gray-700 flex flex-col md:flex-row justify-between items-center text-xs text-text-secondary-light dark:text-gray-500">
+<p class="font-bold text-text-primary-light dark:text-gray-300 mb-2 md:mb-0">Copyright © 2025 Peterdraw</p>
+<div class="flex gap-4">
+<a class="hover:text-primary" href="#">Privacy Policy</a>
+<a class="hover:text-primary" href="#">Term and conditions</a>
+<a class="hover:text-primary" href="#">Contact</a>
+</div>
+<div class="flex gap-3 mt-2 md:mt-0">
+<a class="hover:text-primary" href="#"><i class="material-icons-outlined text-base">facebook</i></a>
+<a class="hover:text-primary" href="#"><i class="material-icons-outlined text-base">close</i></a>
+<a class="hover:text-primary" href="#"><i class="material-icons-outlined text-base">camera_alt</i></a>
+<a class="hover:text-primary" href="#"><i class="material-icons-outlined text-base">play_circle</i></a>
+<a class="hover:text-primary" href="#"><i class="material-icons-outlined text-base">work</i></a>
+</div>
+</footer>
+</div>
+</main>
+</div>
+<script>
+        const ctx = document.getElementById('performanceChart').getContext('2d');
+        const performanceChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Performance',
+                    data: [78, 79, 83, 85, 95.2, 90],
+                    borderColor: '#2cc295',
+                    backgroundColor: 'rgba(44, 194, 149, 0.05)',
+                    tension: 0.4,
+                    borderWidth: 2,
+                    fill: true,
+                    pointRadius: 0,
+                    pointHoverRadius: 4,
+                    pointHoverBackgroundColor: '#2cc295',
+                    pointHoverBorderColor: '#ffffff',
+                    pointHoverBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        enabled: false // Using custom overlay
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            display: false,
+                            drawBorder: false
+                        },
+                        ticks: {
+                            font: {
+                                size: 10
+                            },
+                            color: '#9ca3af'
+                        }
+                    },
+                    y: {
+                        min: 0,
+                        max: 100,
+                        ticks: {
+                            stepSize: 25,
+                            callback: function(value) {
+                                return value + '%';
+                            },
+                            font: {
+                                size: 10
+                            },
+                            color: '#9ca3af'
+                        },
+                        grid: {
+                            color: '#f3f4f6',
+                            borderDash: [5, 5],
+                            drawBorder: false
+                        }
+                    }
+                },
+                interaction: {
+                    intersect: false,
+                    mode: 'index',
+                },
+            }
+        });
+    </script>
+
+</body></html>
